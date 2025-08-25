@@ -14,16 +14,20 @@ const GameLauncher = () => {
   const loadGames = async () => {
     setLoading(true);
     try {
+      console.log('🔍 Starting Steam game detection...');
       let detectedGames = await steamService.getInstalledGames();
+      
+      console.log(`📊 Detection result: ${detectedGames.length} games found`);
       
       // If no games detected, use mock data for demonstration
       if (detectedGames.length === 0) {
+        console.log('⚠️ No real games detected, showing mock data');
         detectedGames = steamService.getMockGames();
       }
       
       setGames(detectedGames);
     } catch (error) {
-      console.error('Error loading games:', error);
+      console.error('❌ Error loading games:', error);
       // Fallback to mock data
       setGames(steamService.getMockGames());
     } finally {
@@ -34,14 +38,17 @@ const GameLauncher = () => {
   const handleLaunchGame = async (game) => {
     setSelectedGame(game);
     try {
-      const launched = await steamService.launchGame(game.path);
+      console.log(`🎮 User clicked launch for: ${game.name}`);
+      const launched = await steamService.launchGame(game);
       if (launched) {
-        console.log(`Launching ${game.name}...`);
+        console.log(`✅ Successfully initiated launch of ${game.name}`);
       } else {
-        console.error(`Failed to launch ${game.name}`);
+        console.error(`❌ Failed to launch ${game.name}`);
+        alert(`Failed to launch ${game.name}. Check console for details.`);
       }
     } catch (error) {
-      console.error('Error launching game:', error);
+      console.error('❌ Error launching game:', error);
+      alert(`Error launching ${game.name}: ${error.message}`);
     }
   };
 
@@ -54,7 +61,8 @@ const GameLauncher = () => {
       <div className="game-launcher">
         <div className="loading">
           <div className="loading-spinner"></div>
-          <p>Detecting Steam games...</p>
+          <p>🔍 Scanning Steam installation...</p>
+          <p className="loading-details">Checking common Steam directories and reading game manifests</p>
         </div>
       </div>
     );
@@ -87,9 +95,18 @@ const GameLauncher = () => {
               <div className="game-info">
                 <h3 className="game-title">{game.name}</h3>
                 <p className="game-status">
-                  {game.installed ? 'Installed' : 'Not Installed'}
+                  {game.installed ? '✅ Installed' : '❌ Not Installed'}
                 </p>
                 <p className="game-type">{game.type}</p>
+                {game.appid && (
+                  <p className="game-appid">App ID: {game.appid}</p>
+                )}
+                <p className="game-path" title={game.path}>
+                  📁 {game.path.length > 50 ? 
+                    '...' + game.path.substring(game.path.length - 47) : 
+                    game.path
+                  }
+                </p>
               </div>
               <div className="game-actions">
                 <button 
@@ -107,8 +124,21 @@ const GameLauncher = () => {
           ))
         ) : (
           <div className="no-games">
-            <p>No games detected. Make sure Steam is installed.</p>
-            <button onClick={handleRefresh}>Try Again</button>
+            <h3>🔍 No Steam games detected</h3>
+            <p>We couldn't find any installed Steam games on your system.</p>
+            <div className="troubleshooting">
+              <h4>Possible reasons:</h4>
+              <ul>
+                <li>Steam is not installed in a common location</li>
+                <li>Steam games are installed on a different drive</li>
+                <li>Permission issues accessing Steam directories</li>
+                <li>No games are currently installed</li>
+              </ul>
+              <p>Check the browser console (F12) for detailed scanning logs.</p>
+            </div>
+            <button onClick={handleRefresh} className="retry-btn">
+              🔄 Scan Again
+            </button>
           </div>
         )}
       </div>
