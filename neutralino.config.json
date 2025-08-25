@@ -1,0 +1,47 @@
+{
+  "applicationId": "js.neutralino.zero",
+  "version": "1.0.0",
+  "defaultMode": "window",
+  "documentRoot": "/react-src/build/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "nativeAllowList": [
+    "app.*",
+    "filesystem.*",
+    "os.*",
+    "window.*",
+    "computer.*"
+  ],
+  "modes": {
+    "window": {
+      "title": "Game Tool UI",
+      "width": 1200,
+      "height": 800,
+      "minWidth": 800,
+      "minHeight": 600,
+      "icon": "/react-src/public/logo192.png",
+      "enableInspector": true,
+      "alwaysOnTop": false,
+      "resizable": true,
+      "maximizable": true,
+      "hidden": false,
+      "exitProcessOnClose": false
+    }
+  },
+  "cli": {
+    "binaryName": "game-tool-ui",
+    "extensionsPath": "/extensions/",
+    "resourcesPath": "/react-src/build/",
+    "frontendLibrary": {
+      "patchFile": "/react-src/public/index.html",
+      "devUrl": "http://localhost:3000",
+      "projectPath": "/react-src/",
+      "initCommand": "npm install",
+      "devCommand": "npm run start",
+      "buildCommand": "npm run build",
+      "waitTimeout": 20000
+    },
+    "binaryVersion": "6.2.0"
+  }
+}
